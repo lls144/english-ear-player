@@ -43,5 +43,8 @@ for r in receipts:
   if gap:assert math.sqrt(sum(v*v for v in gap)/len(gap))<.004,('gap',r['id'],segment['id'])
  acoustic=measure(file,cue,imageio_ffmpeg.get_ffmpeg_exe(),onset_limits(settings,r['preset'],cue));assert acoustic['passed'],(r['id'],acoustic)
  q=next(q for q in quality if q['id']==r['id']);assert q['passed'] and all(q[k]==r[k] for k in ['mp3Sha256','readingPlanSha256','settingsSha256'])
+ if r['chapterId']=='chart-opening' and any(any(c.isdigit() for c in u['speechText']) for u in items):
+  report=q.get('chartNumbers',{})
+  assert report.get('passed') and report['expected'] and report['expected']==report['recognized'],('chart numbers',r['id'])
  result.append(dict(id=r['id'],durationSeconds=round(duration,3),rmsDb=round(20*math.log10(rms),2),peak=round(peak,4),voicedPercent=round(voiced*100,2),sourceVoiceTimingsAndASRHashesMatch=True,**({'onsetHissMs':acoustic['onsetHissMs']} if 'onsetHissMs' in acoustic else {})))
 out=ROOT/'.local/qa/audio-analysis.json';out.parent.mkdir(parents=True,exist_ok=True);out.write_text(json.dumps(result,indent=2),encoding='utf8');print(json.dumps({'passed':len(result),'truePeakAndEdges':'passed','allMP3Decoded':True}))

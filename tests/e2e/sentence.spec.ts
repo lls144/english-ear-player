@@ -12,17 +12,22 @@ test.beforeEach(async({page})=>{await installMediaDiagnostics(page);await page.g
 test.afterEach(async({page},info)=>{await attachFailedMedia(page,info);});
 test('chart blanks stay visible while the matching independent MP3 plays',async({page})=>{
  const chapter=lib.chapters.find((chapter:any)=>chapter.id==='chart-opening');
- const sentence=units(chapter)[0];
+ const sentence=units(chapter).find((unit:any)=>unit.displayText.startsWith('In [开始年]'));
  await page.locator('[data-chapter="chart-opening"]').click();
  const row=page.locator('[data-sentence="'+sentence.id+'"]');
  await expect(row.locator('.slot').first()).toHaveText('[开始年]');
  await expect(row).toHaveText(sentence.displayText);
+ expect(sentence.speechText).toMatch(/^In 2010, B .*in 2020/);
  await loop(page,'sentence');
  await choose(page,sentence.id);
  await expect.poll(async()=>(await state(page)).src).toContain(lib.sentenceAudio.slow[sentence.id]);
  await expect.poll(async()=>(await state(page)).time).toBeGreaterThan(.1);
  expect((await state(page)).loop).toBe(true);
  expect((await state(page)).paused).toBe(false);
+ const examples=lib.chapters.find((c:any)=>c.id==='examples');
+ expect(examples.inMainLoop).toBe(false);
+ await page.locator('[data-chapter="examples"]').click();
+ await expect(page.locator('#transcript .passage p').filter({hasText:'I recommend the Great Wall'})).toHaveCount(1);
 });
 test('display templates remain original while sentence files select first middle last and real clauses',async({page})=>{
  test.setTimeout(180000);

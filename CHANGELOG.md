@@ -1,3 +1,9 @@
+## 1.4.5
+
+Sync the new picture and chart templates and other source sentences. Group concrete original examples separately. Read chart years and values as numbers and other reviewed blanks as practice fills. Keep topic letters and the original on-screen blanks.
+
+Chapters 10 → 11; entries 147 → 160; generated 225 MP3s and reused 315.
+
 ## 1.4.4
 
 Re-synthesize affected sentence openings with Kokoro af_heart and add a decoded-audio onset regression check. Preserve the source text, template slots, presets and recall gaps.

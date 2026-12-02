@@ -22,7 +22,7 @@ export function validate(materials) {
       if (!Array.isArray(s.sourceLines) || !s.sourceLines.length || !s.sourceIds?.length || !s.change) throw Error('Missing source mapping: '+s.id);
       if(JSON.stringify(s.parts)!==JSON.stringify(speechParts(s.text)))throw Error('Spoken text differs from source: '+s.id);
       const expected=decorateSegment(s);
-      if(s.displayText!==s.text||s.speechPolicy!==expected.speechPolicy||s.speechText!==expected.speechText||JSON.stringify(s.sentences)!==JSON.stringify(expected.sentences))throw Error('Display/speech mapping differs from reviewed neutral rules: '+s.id);
+      if(s.displayText!==s.text||s.speechPolicy!==expected.speechPolicy||s.speechText!==expected.speechText||JSON.stringify(s.sentences)!==JSON.stringify(expected.sentences))throw Error('Display/speech mapping differs from reviewed practice rules: '+s.id);
       if(s.parts.some(p=>p.text&&/[\u3400-\u9fff\[\]×]|do sth\b|\.\.\.|\/|==|\*\*/.test(p.text)))throw Error('Unsafe speech placeholder: '+s.id);
     }
   }

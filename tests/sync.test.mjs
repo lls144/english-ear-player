@@ -6,9 +6,9 @@ const source='## 一段\n### 描图\nPortrayed in the drawing is a scene: + 完�
 const fixture=()=>bootstrap(source);
 test('source-only extraction is an exact no-op on an unchanged note',()=>{const f=fixture(),r=synchronize(f.state,source,f.materials);assert.deepEqual(r.materials,f.materials);assert.deepEqual(r.conflicts,[]);assert.deepEqual(r.changes,[]);});
 test('no phrase receives a fabricated example or a filled topic',()=>{const f=fixture();assert.deepEqual(f.materials.chapters[3].segments.map(s=>s.text),['Firstly','First of all','Primarily','Finally','Not only...but also...']);assert.ok(f.materials.chapters[0].segments[0].text.includes('[完整句子]'));assert.ok(!JSON.stringify(f.materials).includes('lifelong learning'));});
-test('neutral speech keeps a complete template together without slot silence',()=>{const p=speechParts('Folks value [主题词], ×× and choose to do sth. Not only...but also...');assert.ok(p.every(p=>!p.pauseMs));assert.equal(p[0].text,'Folks value something, A and choose to do something.');assert.equal(p[1].text,'Not only A, but also B.');});
+test('spoken practice fills keep each original template together without slot silence',()=>{const p=speechParts('Folks value [主题词], ×× and choose to do sth. Not only...but also...');assert.ok(p.every(p=>!p.pauseMs));assert.equal(p[0].text,'Folks value A, A and choose to do something.');assert.equal(p[1].text,'Not only does daily reading build vocabulary, but it also improves concentration.');});
 
-test('a new source template beginning with a topic slot is kept unfilled',()=>{const f=fixture(),r=synchronize(f.state,source.replace('## 连接词','[主题词] can bring benefits.\n## 连接词'),f.materials);assert.equal(r.conflicts.length,0);const s=r.materials.chapters[2].segments.at(-1);assert.equal(s.text,'[主题词] can bring benefits.');assert.equal(s.kind,'source-template');assert.deepEqual(s.parts,[{text:'something can bring benefits.'}]);});
+test('a topic slot stays in the source while the audio uses its letter',()=>{const f=fixture(),r=synchronize(f.state,source.replace('## 连接词','[主题词] can bring benefits.\n## 连接词'),f.materials);assert.equal(r.conflicts.length,0);const s=r.materials.chapters[2].segments.at(-1);assert.equal(s.text,'[主题词] can bring benefits.');assert.equal(s.kind,'source-template');assert.deepEqual(s.parts,[{text:'A can bring benefits.'}]);});
 test('Chinese remarks and moving lines preserve source and segment identities',()=>{const f=fixture(),r=synchronize(f.state,'中文备注\n\n'+source,f.materials);assert.deepEqual(r.materials,f.materials);assert.deepEqual(r.conflicts,[]);});
 
 test('reordering original phrases preserves their stable IDs without false deletions',()=>{const f=fixture(),next=source.replace('Firstly / First of all','First of all / Firstly'),r=synchronize(f.state,next,f.materials);assert.equal(r.conflicts.length,0);for(const s of r.materials.chapters[3].segments)assert.equal(s.id,f.materials.chapters[3].segments.find(p=>p.text===s.text).id);assert.deepEqual(r.changes,[]);});
@@ -41,7 +41,7 @@ test('small essay sections do not leak into big essay chapters and infinitive ph
  assert.equal(f.materials.chapters.find(c=>c.id==='picture').segments.length,1);
  assert.equal(f.materials.chapters.find(c=>c.id==='letter-body').segments[0].text,'Please join the event.');
  assert.equal(f.materials.chapters.find(c=>c.id==='phrases').segments.length,3);
- assert.equal(f.materials.chapters.find(c=>c.id==='letter-opening').segments[0].speechText,'Regarding something, I, as somebody, am writing this letter with the aim of doing something.');
+ assert.equal(f.materials.chapters.find(c=>c.id==='letter-opening').segments[0].speechText,'Regarding A, I, as a university student, am writing this letter with the aim of asking for your advice.');
 });
 test('one existing-category edit plus an appended section preserves the edited source identity',()=>{
  const f=fixture(),r=synchronize(f.state,source.replace('Learning deserves our attention.','Learning deserves much more attention.')+'\n# 小作文\n## 三段\nPlease contact me.',f.materials);
@@ -93,6 +93,28 @@ test('adjacent caption insertions preserve distinct source IDs when a new templa
  const baseline=bootstrap(old),next=old.replaceAll('The caption ','The caption beneath the drawing ')+'\n或：At the bottom of the drawing is the caption: ...';
  const result=synchronize(baseline.state,next,baseline.materials);
  assert.deepEqual(result.conflicts,[]);
- assert.deepEqual(result.materials.chapters[0].segments.slice(0,2).map(s=>s.id),baseline.materials.chapters[0].segments.map(s=>s.id));
+ const moved=result.materials.chapters.flatMap(c=>c.segments).filter(s=>s.text.startsWith('The caption beneath'));
+ assert.deepEqual(moved.map(s=>s.id),baseline.materials.chapters[0].segments.map(s=>s.id));
  assert.deepEqual(result.changes.map(c=>c.type),['updated','updated','added']);
+});
+
+test('a concrete original example has its own collection, while generic fully written sentences remain templates for practice',()=>{
+ const note="# 小作文\n## 二段\n###### 景点\nI recommend the Great Wall.\n##### 建议\nIt is advisable to do sth.\nThe suggestions are as follows.";
+ const {materials,state}=bootstrap(note);
+ const examples=materials.chapters.find(c=>c.id==='examples');
+ const templates=materials.chapters.find(c=>c.id==='letter-body');
+ assert.equal(examples.inMainLoop,false);
+ assert.deepEqual(examples.segments.map(s=>s.displayText),['I recommend the Great Wall.']);
+ assert.deepEqual(templates.segments.map(s=>s.displayText),['It is advisable to do sth.','The suggestions are as follows.']);
+ assert.deepEqual(synchronize(state,note,materials).materials,materials);
+});
+
+test('the verified prior speech map permits a policy update but rejects a local edit',()=>{
+ const note='## 二段\n### 主题句\nA message about [主题词].';
+ const {materials,state}=bootstrap(note),segment=materials.chapters[0].segments[0];
+ const oldParts=[{text:'A message about something.'}];
+ state.blocks[0].parts=oldParts;segment.parts=oldParts;
+ assert.deepEqual(synchronize(state,note,materials).conflicts,[]);
+ segment.parts=[{text:'An unverified edit.'}];
+ assert.ok(synchronize(state,note,materials).conflicts.some(c=>c.type==='local-source-edit'));
 });

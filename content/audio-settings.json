@@ -385,6 +385,24 @@
         "styleLength": 16,
         "modelSpeed": 0.9
       }
+    },
+    "source-7db1cfda11165331-s-d9558ffc780c": {
+      "slow": {
+        "modelSpeed": 0.7
+      },
+      "recite": {
+        "modelSpeed": 0.72
+      }
+    },
+    "source-69ca1496a1472a54-s-4f1c71f1afb3": {
+      "recite": {
+        "modelSpeed": 0.75
+      }
+    },
+    "source-d4e5da3d4c2c2181-s-cedd88227ac4": {
+      "slow": {
+        "modelSpeed": 0.7
+      }
     }
   }
 }
