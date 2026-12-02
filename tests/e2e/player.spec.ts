@@ -253,7 +253,12 @@ test('phrase collection is separate from paragraph templates and has playable in
  await loop(page,'sentence');const u=phrases.segments.at(-1).sentences[0];await page.locator('[data-sentence="'+u.id+'"]').click();
  await expect.poll(async()=>(await state(page)).src).toContain(published.sentenceAudio.slow[u.id]);await expect.poll(async()=>(await state(page)).time).toBeGreaterThan(.1);
  await page.locator('#play').click();await page.reload();await expect(page.locator('#chapter-title')).toHaveText(phrases.title);await expect(page.locator('[data-sentence="'+u.id+'"]')).toHaveAttribute('aria-pressed','true');
- await page.locator('[data-chapter=letter-body]').click();await expect(page.locator('#transcript')).toContainText('Great Wall');await expect(page.locator('#transcript')).not.toContainText('seek assistance from professionals');
+ await page.locator('[data-chapter=letter-body]').click();
+ await expect(page.locator('#transcript')).toContainText('It is advisable to do sth.');
+ await expect(page.locator('#transcript')).not.toContainText('seek assistance from professionals');
+ await expect(page.locator('#transcript')).not.toContainText('I recommend the Great Wall');
+ await page.locator('[data-chapter=examples]').click();
+ await expect(page.locator('#transcript')).toContainText('I recommend the Great Wall');
 });
 
 
